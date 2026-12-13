@@ -736,7 +736,21 @@ describe('AiConversationProcessor', () => {
 });
 
 describe('Derivación por control de consumo', () => {
-  it('deja atención persistente sin repetir la llamada ni enviar WhatsApp', async () => {
+  const previousPhone = process.env.HUMAN_ATTENTION_WHATSAPP_PHONE;
+  const previousTemplate = process.env.HUMAN_ATTENTION_WHATSAPP_TEMPLATE;
+
+  afterEach(() => {
+    if (previousPhone === undefined)
+      delete process.env.HUMAN_ATTENTION_WHATSAPP_PHONE;
+    else process.env.HUMAN_ATTENTION_WHATSAPP_PHONE = previousPhone;
+    if (previousTemplate === undefined)
+      delete process.env.HUMAN_ATTENTION_WHATSAPP_TEMPLATE;
+    else process.env.HUMAN_ATTENTION_WHATSAPP_TEMPLATE = previousTemplate;
+  });
+
+  it('registra la atención y avisa al equipo una vez al bloquearse la IA', async () => {
+    process.env.HUMAN_ATTENTION_WHATSAPP_PHONE = '+34600000000';
+    process.env.HUMAN_ATTENTION_WHATSAPP_TEMPLATE = 'alerta_atencion_humana';
     const conversations = {
       findOne: jest.fn().mockResolvedValue({
         aiMode: 'auto',
@@ -777,6 +791,21 @@ describe('Derivación por control de consumo', () => {
       'budget:inbound',
     );
     expect(whatsapp.sendText).not.toHaveBeenCalled();
-    expect(whatsapp.sendTemplate).not.toHaveBeenCalled();
+    expect(whatsapp.sendTemplate).toHaveBeenCalledTimes(1);
+    expect(whatsapp.sendTemplate).toHaveBeenCalledWith(
+      {
+        to: '34600000000',
+        templateName: 'alerta_atencion_humana',
+        params: [
+          'Lead sin nombre',
+          'No disponible; revisar CRM',
+          expect.stringContaining('Límite alcanzado'),
+        ],
+      },
+      'system',
+    );
+    expect(conversations.setMode.mock.invocationCallOrder[0]).toBeLessThan(
+      whatsapp.sendTemplate.mock.invocationCallOrder[0],
+    );
   });
 });
