@@ -169,6 +169,7 @@ export class AiConversationProcessor {
         error.reason,
         `budget:${lastInbound.id}`,
       );
+      await this.notifyHumanAttention(conversation, error.reason);
       return;
     }
     if (!(await this.configuration.isCurrent(snapshot.version))) {

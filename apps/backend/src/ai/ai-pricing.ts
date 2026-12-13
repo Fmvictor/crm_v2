@@ -1,11 +1,11 @@
-// Tarifas Standard y cambio de referencia contrastados el 22-10-2026.
+// Tarifas Standard y cambio de referencia contrastados el 13-12-2026.
 // El resultado es una estimación del bot, sin impuestos ni cargos de otros sistemas.
 export const AI_PRICING = {
   model: 'gpt-6.1-sol',
-  checkedAt: '2026-10-22',
-  validUntil: '2026-11-20',
-  usdPerEur: 1.1215,
-  exchangeDate: '2026-10-20',
+  checkedAt: '2026-12-13',
+  validUntil: '2027-01-11',
+  usdPerEur: 1.0820,
+  exchangeDate: '2026-12-11',
   maxOutputTokens: 8192,
   source: 'https://developers.openai.com/api/docs/models/gpt-6.1-sol',
   exchangeSource:
@@ -73,9 +73,12 @@ export function usageCost(usage: ReportedUsage): {
     BigInt(usage.output) * BigInt(long ? 15_000 : 10_000);
   const ceil = (value: bigint, divisor: bigint) =>
     (value + divisor - 1n) / divisor;
+  const exchangeInTenThousandths = BigInt(
+    Math.round(AI_PRICING.usdPerEur * 10_000),
+  );
   return {
     usdMicros: Number(ceil(nanos, 1000n)),
-    eurMicros: Number(ceil(nanos * 10_000n, 1000n * 11_215n)),
+    eurMicros: Number(ceil(nanos * 10_000n, 1000n * exchangeInTenThousandths)),
   };
 }
 
