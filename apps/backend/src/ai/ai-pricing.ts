@@ -1,11 +1,11 @@
-// Tarifas Standard y cambio de referencia contrastados el 13-12-2026.
+// Tarifas Standard y cambio de referencia contrastados el 01-01-2027.
 // El resultado es una estimación del bot, sin impuestos ni cargos de otros sistemas.
 export const AI_PRICING = {
   model: 'gpt-6.1-sol',
-  checkedAt: '2026-12-13',
-  validUntil: '2027-01-11',
-  usdPerEur: 1.0820,
-  exchangeDate: '2026-12-11',
+  checkedAt: '2027-01-01',
+  validUntil: '2027-01-30',
+  usdPerEur: 1.0585,
+  exchangeDate: '2026-12-31',
   maxOutputTokens: 8192,
   source: 'https://developers.openai.com/api/docs/models/gpt-6.1-sol',
   exchangeSource:
